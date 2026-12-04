@@ -11,7 +11,6 @@ jobs:
     runs-on: macos-14
 
     env:
-      THEOS: ${{ runner.temp }}/theos
       SDK_VERSION: "16.5"
 
     steps:
@@ -26,7 +25,9 @@ jobs:
 
       - name: Clone roothide/theos
         run: |
-          git clone --recursive https://github.com/roothide/theos.git "$THEOS"
+          THEOS_DIR="$RUNNER_TEMP/theos"
+          echo "THEOS=$THEOS_DIR" >> "$GITHUB_ENV"
+          git clone --recursive https://github.com/roothide/theos.git "$THEOS_DIR"
 
       - name: Install Patched iOS SDK
         run: |
