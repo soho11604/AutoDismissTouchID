@@ -1,0 +1,9 @@
+Package: com.local.autodismisstouchid
+Name: AutoDismissTouchID
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Automatically dismisses the "Unable to activate Touch ID on this iPhone." alert on RootHide jailbreaks.
+Maintainer: LocalDeveloper
+Author: LocalDeveloper
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 14.0)
