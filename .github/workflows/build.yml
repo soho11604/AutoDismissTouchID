@@ -1,0 +1,50 @@
+name: Build RootHide DEB
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-roothide:
+    name: Build iphoneos-arm64e (RootHide)
+    runs-on: macos-14
+
+    env:
+      THEOS: ${{ runner.temp }}/theos
+      SDK_VERSION: "16.5"
+
+    steps:
+      - name: Checkout Tweak Source
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          brew update || true
+          brew install ldid xz make
+          echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Clone roothide/theos
+        run: |
+          git clone --recursive https://github.com/roothide/theos.git "$THEOS"
+
+      - name: Install Patched iOS SDK
+        run: |
+          mkdir -p "$THEOS/sdks"
+          git clone -n --depth=1 --filter=tree:0 https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"
+          git sparse-checkout set --no-cone "iPhoneOS${SDK_VERSION}.sdk"
+          git checkout
+          cp -R "iPhoneOS${SDK_VERSION}.sdk" "$THEOS/sdks/"
+
+      - name: Build RootHide DEB
+        run: |
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide THEOS_PLATFORM_DEB_COMPRESSION_TYPE=xz
+          ls -la packages
+
+      - name: Upload DEB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoDismissTouchID-roothide-deb
+          path: packages/*.deb
+          if-no-files-found: error
